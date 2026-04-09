@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 商城后台</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🛍️ 商城后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin">
+                    <span class="icon">📊</span>
+                    <span>数据概览</span>
+                </a>
+                <a href="/admin/products">
+                    <span class="icon">📦</span>
+                    <span>商品管理</span>
+                </a>
+                <a href="/admin/categories">
+                    <span class="icon">📁</span>
+                    <span>分类管理</span>
+                </a>
+                <a href="/admin/orders" class="active">
+                    <span class="icon">📝</span>
+                    <span>订单管理</span>
+                </a>
+                <a href="/admin/users">
+                    <span class="icon">👥</span>
+                    <span>用户管理</span>
+                </a>
+                <a href="/admin/settings">
+                    <span class="icon">⚙️</span>
+                    <span>网站设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="header">
+                <h1>订单管理</h1>
+            </header>
+
+            <!-- 筛选栏 -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <input type="text" class="form-input" id="searchInput" placeholder="搜索订单号/用户名...">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">全部状态</option>
+                        <option value="pending">待付款</option>
+                        <option value="paid">待发货</option>
+                        <option value="shipped">待收货</option>
+                        <option value="completed">已完成</option>
+                        <option value="cancelled">已取消</option>
+                    </select>
+                    <button class="btn btn-default" onclick="loadOrders()">搜索</button>
+                </div>
+            </div>
+
+            <!-- 数据表格 -->
+            <div class="card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>订单号</th>
+                            <th>用户</th>
+                            <th>商品</th>
+                            <th>金额</th>
+                            <th>状态</th>
+                            <th>下单时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderTable">
+                        <tr><td colspan="7" class="loading-cell"><div class="spinner"></div></td></tr>
+                    </tbody>
+                </table>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 订单详情弹窗 -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3>订单详情</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="orderDetailContent">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script>
+        let currentPage = 1;
+
+        const statusMap = {
+            'pending': { text: '待付款', class: 'badge-warning' },
+            'paid': { text: '待发货', class: 'badge-info' },
+            'shipped': { text: '待收货', class: 'badge-primary' },
+            'completed': { text: '已完成', class: 'badge-success' },
+            'cancelled': { text: '已取消', class: 'badge-danger' }
+        };
+
+        // 加载订单列表
+        async function loadOrders(page = 1) {
+            currentPage = page;
+            const keyword = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+
+            let url = `/api/admin/orders?page=${page}`;
+            if (keyword) url += `&keyword=${encodeURIComponent(keyword)}`;
+            if (status) url += `&status=${status}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                if (data.success) {
+                    renderOrders(data.orders);
+                    renderPagination(data.page, data.totalPages, loadOrders);
+                }
+            } catch (error) {
+                console.error('加载订单失败:', error);
+            }
+        }
+
+        // 渲染订单列表
+        function renderOrders(orders) {
+            const tbody = document.getElementById('orderTable');
+            
+            if (!orders || orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">暂无数据</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map(o => {
+                const status = statusMap[o.status] || { text: '未知', class: 'badge-default' };
+                return `
+                    <tr>
+                        <td>${o.order_no}</td>
+                        <td>${o.username}</td>
+                        <td>${o.product_names || '商品'}</td>
+                        <td>¥${o.total_amount.toFixed(2)}</td>
+                        <td><span class="badge ${status.class}">${status.text}</span></td>
+                        <td>${new Date(o.created_at).toLocaleString()}</td>
+                        <td>
+                            <button class="btn btn-sm btn-default" onclick="viewDetail(${o.id})">查看</button>
+                            ${o.status !== 'cancelled' && o.status !== 'completed' ? `
+                                <button class="btn btn-sm btn-primary" onclick="updateStatus(${o.id}, '${o.status}')">更新状态</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 查看订单详情
+        async function viewDetail(orderId) {
+            document.getElementById('orderModal').classList.add('active');
+            
+            try {
+                const res = await fetch(`/api/admin/orders/${orderId}`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    renderOrderDetail(data.order);
+                }
+            } catch (error) {
+                document.getElementById('orderDetailContent').innerHTML = '<p style="padding: 20px;">加载失败</p>';
+            }
+        }
+
+        // 渲染订单详情
+        function renderOrderDetail(order) {
+            const status = statusMap[order.status] || { text: '未知', class: 'badge-default' };
+            
+            const html = `
+                <div style="padding: 20px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">订单号</label>
+                            <p>${order.order_no}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">订单状态</label>
+                            <p><span class="badge ${status.class}">${status.text}</span></p>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">下单用户</label>
+                            <p>${order.username}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">用户邮箱</label>
+                            <p>${order.email || '-'}</p>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">收货人</label>
+                            <p>${order.receiver}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">联系电话</label>
+                            <p>${order.phone}</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">收货地址</label>
+                        <p>${order.address}</p>
+                    </div>
+                    ${order.remark ? `
+                        <div class="form-group">
+                            <label class="form-label">订单备注</label>
+                            <p>${order.remark}</p>
+                        </div>
+                    ` : ''}
+                    <div class="form-group">
+                        <label class="form-label">商品列表</label>
+                        <table class="data-table" style="margin-top: 10px;">
+                            <thead>
+                                <tr>
+                                    <th>商品</th>
+                                    <th>单价</th>
+                                    <th>数量</th>
+                                    <th>小计</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${order.items.map(item => `
+                                    <tr>
+                                        <td>${item.product_name}</td>
+                                        <td>¥${item.price.toFixed(2)}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>¥${(item.price * item.quantity).toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                                <tr style="background: #f5f5f5; font-weight: bold;">
+                                    <td colspan="3" style="text-align: right;">合计：</td>
+                                    <td>¥${order.total_amount.toFixed(2)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">下单时间</label>
+                            <p>${new Date(order.created_at).toLocaleString()}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                        ${order.status !== 'cancelled' && order.status !== 'completed' ? `
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <span>更新状态：</span>
+                                ${getStatusButtons(order.id, order.status)}
+                            </div>
+                        ` : ''}
+                        <button type="button" class="btn btn-default" onclick="closeModal()">关闭</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('orderDetailContent').innerHTML = html;
+        }
+
+        // 获取状态按钮
+        function getStatusButtons(orderId, currentStatus) {
+            const statusFlow = {
+                'pending': [{ value: 'paid', text: '标记已付款' }],
+                'paid': [{ value: 'shipped', text: '标记已发货' }],
+                'shipped': [{ value: 'completed', text: '标记已完成' }]
+            };
+
+            const buttons = statusFlow[currentStatus];
+            if (!buttons) return '';
+
+            return buttons.map(btn => `
+                <button class="btn btn-primary btn-sm" onclick="updateStatus(${orderId}, '${currentStatus}', '${btn.value}')">${btn.text}</button>
+            `).join('');
+        }
+
+        // 更新订单状态
+        async function updateStatus(orderId, currentStatus, newStatus) {
+            const statuses = {
+                'pending': '待付款',
+                'paid': '待发货',
+                'shipped': '待收货',
+                'completed': '已完成',
+                'cancelled': '已取消'
+            };
+
+            const targetStatus = newStatus || prompt('请选择新状态：\n1. pending - 待付款\n2. paid - 待发货\n3. shipped - 待收货\n4. completed - 已完成\n5. cancelled - 已取消');
+            
+            if (!targetStatus) return;
+
+            try {
+                const res = await fetch(`/api/admin/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: targetStatus })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('状态更新成功', 'success');
+                    closeModal();
+                    loadOrders(currentPage);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('更新失败', 'error');
+            }
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('orderModal').classList.remove('active');
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAdminAuth();
+            loadOrders(1);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网站设置 - 商城后台</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🛍️ 商城后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin">
+                    <span class="icon">📊</span>
+                    <span>数据概览</span>
+                </a>
+                <a href="/admin/products">
+                    <span class="icon">📦</span>
+                    <span>商品管理</span>
+                </a>
+                <a href="/admin/categories">
+                    <span class="icon">📁</span>
+                    <span>分类管理</span>
+                </a>
+                <a href="/admin/orders">
+                    <span class="icon">📝</span>
+                    <span>订单管理</span>
+                </a>
+                <a href="/admin/users">
+                    <span class="icon">👥</span>
+                    <span>用户管理</span>
+                </a>
+                <a href="/admin/settings" class="active">
+                    <span class="icon">⚙️</span>
+                    <span>网站设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="header">
+                <h1>网站设置</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button>
+                </div>
+            </header>
+
+            <!-- 设置表单 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>🏠 首页设置</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">网站品牌名称（左上角）</label>
+                        <input type="text" class="form-input" id="site_brand" placeholder="🛍️ 商城">
+                        <p class="form-hint">显示在网站左上角，可以包含 Emoji 如 🛍️</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">网站名称</label>
+                        <input type="text" class="form-input" id="site_name" placeholder="在线商城">
+                        <p class="form-hint">显示在浏览器标签和页面顶部</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">首页大标题（Hero区域）</label>
+                        <input type="text" class="form-input" id="hero_title" placeholder="发现好物，享受购物">
+                        <p class="form-hint">首页顶部横幅的大标题</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">首页副标题</label>
+                        <input type="text" class="form-input" id="hero_subtitle" placeholder="精选优质商品，为您提供最佳购物体验">
+                        <p class="form-hint">首页顶部横幅的副标题</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">首页按钮文字</label>
+                        <input type="text" class="form-input" id="hero_button" placeholder="立即选购">
+                        <p class="form-hint">首页顶部横幅按钮的文字</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>📢 公告设置</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">公告横幅文字</label>
+                        <input type="text" class="form-input" id="banner_text" placeholder="新用户注册即送优惠券，全场满99元包邮！">
+                        <p class="form-hint">首页显示的公告/促销信息</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">公告按钮文字</label>
+                        <input type="text" class="form-input" id="banner_button" placeholder="立即注册">
+                        <p class="form-hint">公告横幅按钮的文字</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预览区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>👁️ 实时预览</h3>
+                </div>
+                <div class="card-body">
+                    <!-- 导航栏预览 -->
+                    <div style="background: white; padding: 16px 24px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 24px; font-weight: bold; color: #1890ff;" id="previewSiteBrand">🛍️ 商城</span>
+                        <span style="color: #999; font-size: 14px;">导航栏预览</span>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 8px; text-align: center;">
+                        <h1 style="font-size: 32px; margin-bottom: 16px;" id="previewHeroTitle">发现好物，享受购物</h1>
+                        <p style="font-size: 16px; margin-bottom: 24px; opacity: 0.9;" id="previewHeroSubtitle">精选优质商品，为您提供最佳购物体验</p>
+                        <span style="background: white; color: #667eea; padding: 12px 24px; border-radius: 4px; display: inline-block; font-weight: 500;" id="previewHeroButton">立即选购</span>
+                    </div>
+                    
+                    <div style="background: #fff7e6; border: 1px solid #ffd591; border-radius: 8px; padding: 20px; margin-top: 20px; display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 24px;">🎉</span>
+                            <span id="previewBannerText">新用户注册即送优惠券，全场满99元包邮！</span>
+                        </div>
+                        <span style="background: #faad14; color: white; padding: 8px 16px; border-radius: 4px; font-size: 14px;" id="previewBannerButton">立即注册</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 轮播图设置 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>🖼️ 首页轮播图</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">轮播间隔（毫秒）</label>
+                        <input type="number" class="form-input" id="banner_interval" value="5000" min="1000" step="500">
+                        <p class="form-hint">1000 = 1秒，默认5000毫秒（5秒）</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">轮播图片 <span id="bannerImageCount" style="color: #999; font-weight: normal;">(0/5)</span></label>
+                        
+                        <!-- 已有轮播图预览 -->
+                        <div class="image-preview-grid" id="bannerImagePreview"></div>
+                        
+                        <!-- 上传区域 -->
+                        <div class="image-upload-area" id="bannerUploadArea" onclick="document.getElementById('bannerImages').click()">
+                            <div class="upload-icon">🖼️</div>
+                            <div>点击上传轮播图</div>
+                            <p class="upload-hint">建议尺寸：1920x600，最多5张</p>
+                        </div>
+                        <input type="file" id="bannerImages" accept="image/*" multiple style="display: none;" onchange="handleBannerImages(this)">
+                        <input type="hidden" id="banner_images">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 页脚设置 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>🦶 页脚信息</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">公司名称</label>
+                        <input type="text" class="form-input" id="footer_company" placeholder="公司名称">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">联系电话</label>
+                            <input type="text" class="form-input" id="footer_phone" placeholder="400-888-8888">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">联系邮箱</label>
+                            <input type="email" class="form-input" id="footer_email" placeholder="contact@example.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">公司地址</label>
+                        <input type="text" class="form-input" id="footer_address" placeholder="公司地址">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">版权信息</label>
+                        <input type="text" class="form-input" id="footer_copyright" placeholder="© 2024 公司名称 版权所有">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script>
+        let settingsData = {};
+
+        // 加载设置
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/settings/admin');
+                const data = await res.json();
+                
+                if (data.success) {
+                    settingsData = {};
+                    data.settings.forEach(s => {
+                        settingsData[s.key] = s.value;
+                        const input = document.getElementById(s.key);
+                        if (input) {
+                            input.value = s.value;
+                        }
+                    });
+                    
+                    // 加载轮播图
+                    if (settingsData.banner_images) {
+                        try {
+                            bannerImageList = JSON.parse(settingsData.banner_images);
+                            renderBannerPreview();
+                        } catch (e) {
+                            bannerImageList = [];
+                        }
+                    }
+                    
+                    updatePreview();
+                }
+            } catch (error) {
+                console.error('加载设置失败:', error);
+                showMessage('加载设置失败', 'error');
+            }
+        }
+
+        // 轮播图相关
+        let bannerImageList = [];
+
+        // 渲染轮播图预览
+        function renderBannerPreview() {
+            const container = document.getElementById('bannerImagePreview');
+            const count = bannerImageList.length;
+            document.getElementById('bannerImageCount').textContent = `(${count}/5)`;
+            
+            if (count === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            container.innerHTML = bannerImageList.map((img, index) => `
+                <div class="image-preview-item" style="width: 150px; height: 100px; position: relative;">
+                    <img src="${img}" alt="轮播图${index + 1}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">
+                    <span style="position: absolute; top: 4px; left: 4px; background: #1890ff; color: white; font-size: 12px; padding: 2px 8px; border-radius: 4px;">${index + 1}</span>
+                    <button type="button" class="remove-btn" onclick="removeBannerImage(${index})" style="position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; background: rgba(255, 77, 79, 0.9); color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1;">&times;</button>
+                </div>
+            `).join('');
+        }
+
+        // 删除轮播图
+        window.removeBannerImage = function(index) {
+            bannerImageList.splice(index, 1);
+            renderBannerPreview();
+        }
+
+        // 上传轮播图
+        window.handleBannerImages = async function(input) {
+            const files = Array.from(input.files);
+            if (files.length === 0) return;
+            
+            if (bannerImageList.length + files.length > 5) {
+                showMessage('最多只能上传5张轮播图', 'error');
+                return;
+            }
+            
+            for (const file of files) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showMessage(`图片 ${file.name} 超过5MB`, 'error');
+                    continue;
+                }
+                
+                const formData = new FormData();
+                formData.append('banner_image', file);
+                
+                try {
+                    const res = await fetch('/api/admin/upload-banner', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await res.json();
+                    
+                    if (data.success) {
+                        bannerImageList.push(data.url);
+                        showMessage('轮播图上传成功', 'success');
+                    } else {
+                        showMessage(data.message || '上传失败', 'error');
+                    }
+                } catch (error) {
+                    showMessage('上传失败', 'error');
+                }
+            }
+            
+            renderBannerPreview();
+            input.value = '';
+        }
+
+        // 保存设置
+        async function saveSettings() {
+            const settings = {
+                site_brand: document.getElementById('site_brand').value,
+                site_name: document.getElementById('site_name').value,
+                hero_title: document.getElementById('hero_title').value,
+                hero_subtitle: document.getElementById('hero_subtitle').value,
+                hero_button: document.getElementById('hero_button').value,
+                banner_text: document.getElementById('banner_text').value,
+                banner_button: document.getElementById('banner_button').value,
+                banner_images: JSON.stringify(bannerImageList),
+                banner_interval: document.getElementById('banner_interval').value,
+                footer_company: document.getElementById('footer_company').value,
+                footer_phone: document.getElementById('footer_phone').value,
+                footer_email: document.getElementById('footer_email').value,
+                footer_address: document.getElementById('footer_address').value,
+                footer_copyright: document.getElementById('footer_copyright').value
+            };
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('设置已保存', 'success');
+                    // 更新本地数据
+                    Object.assign(settingsData, settings);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('保存失败', 'error');
+            }
+        }
+
+        // 更新预览
+        function updatePreview() {
+            const siteBrand = document.getElementById('site_brand').value || '🛍️ 商城';
+            const heroTitle = document.getElementById('hero_title').value || '发现好物，享受购物';
+            const heroSubtitle = document.getElementById('hero_subtitle').value || '精选优质商品，为您提供最佳购物体验';
+            const heroButton = document.getElementById('hero_button').value || '立即选购';
+            const bannerText = document.getElementById('banner_text').value || '新用户注册即送优惠券，全场满99元包邮！';
+            const bannerButton = document.getElementById('banner_button').value || '立即注册';
+
+            document.getElementById('previewSiteBrand').textContent = siteBrand;
+            document.getElementById('previewHeroTitle').textContent = heroTitle;
+            document.getElementById('previewHeroSubtitle').textContent = heroSubtitle;
+            document.getElementById('previewHeroButton').textContent = heroButton;
+            document.getElementById('previewBannerText').textContent = bannerText;
+            document.getElementById('previewBannerButton').textContent = bannerButton;
+        }
+
+        // 输入框变化时更新预览
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('input', updatePreview);
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAdminAuth();
+            loadSettings();
+        });
+    </script>
+</body>
+</html>

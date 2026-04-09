@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - 在线购物平台</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .orders-page {
+            padding: 30px 0;
+        }
+
+        .orders-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .orders-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: white;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: #fafafa;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-info {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff7e6;
+            color: #faad14;
+        }
+
+        .status-paid {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .status-shipped {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .status-completed {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .status-cancelled {
+            background: #fff2f0;
+            color: #ff4d4f;
+        }
+
+        .order-body {
+            padding: 20px;
+        }
+
+        .order-product {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .order-product:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-product img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .order-product-info {
+            flex: 1;
+        }
+
+        .order-product-info h4 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .order-product-info p {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .order-product-price {
+            text-align: right;
+        }
+
+        .order-product-price .price {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .order-product-price .quantity {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .order-total {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .order-total .amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff4d4f;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .order-actions .btn {
+            padding: 8px 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo" id="siteBrand">🛍️ 商城</a>
+            <div class="nav-links">
+                <a href="/">首页</a>
+                <a href="/products">全部商品</a>
+            </div>
+            <div class="nav-actions">
+                <a href="/cart" class="cart-icon">
+                    🛒
+                    <span class="cart-count" id="cartCount" style="display: none;">0</span>
+                </a>
+                <div id="userSection">
+                    <a href="/login" class="btn btn-primary btn-sm">登录</a>
+                    <a href="/register" class="btn btn-default btn-sm">注册</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container orders-page">
+        <h1 class="orders-title">📋 我的订单</h1>
+
+        <div class="orders-filter">
+            <button class="filter-btn active" data-status="" onclick="filterOrders('')">全部订单</button>
+            <button class="filter-btn" data-status="pending" onclick="filterOrders('pending')">待付款</button>
+            <button class="filter-btn" data-status="paid" onclick="filterOrders('paid')">待发货</button>
+            <button class="filter-btn" data-status="shipped" onclick="filterOrders('shipped')">待收货</button>
+            <button class="filter-btn" data-status="completed" onclick="filterOrders('completed')">已完成</button>
+        </div>
+
+        <div class="order-list" id="orderList">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div style="text-align: center; padding: 20px 0;">
+                <h4 style="margin-bottom: 10px; color: white; font-size: 16px;" id="footerCompany">HKFTS有限公司</h3>
+                <div style="color: rgba(255,255,255,0.65); margin-bottom: 10px;">
+                    <span style="margin: 0 15px;">📞 <span id="footerPhone">400-888-8888</span></span>
+                    <span style="margin: 0 15px;">✉️ <span id="footerEmail">contact@hkfts.com</span></span>
+                </div>
+                <div style="color: rgba(255,255,255,0.65); margin-bottom: 20px;" id="footerAddress">
+                    📍 香港中环金融街8号
+                </div>
+                <div style="color: rgba(255,255,255,0.5); font-size: 11px; margin-bottom: 8px;">
+                    打擊洗錢及恐怖分子資金籌集條例（第615章）| 註冊號碼：A-B-24-10-08132
+                </div>
+                <div style="color: rgba(255,255,255,0.45); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; margin-top: 10px;" id="footerCopyright">
+                    © 2024 HKFTS 版权所有
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script>
+        let currentStatus = '';
+        let currentPage = 1;
+
+        const statusMap = {
+            'pending': { text: '待付款', class: 'status-pending' },
+            'paid': { text: '待发货', class: 'status-paid' },
+            'shipped': { text: '待收货', class: 'status-shipped' },
+            'completed': { text: '已完成', class: 'status-completed' },
+            'cancelled': { text: '已取消', class: 'status-cancelled' }
+        };
+
+        // 加载订单列表
+        async function loadOrders(page = 1) {
+            let url = `/api/orders?page=${page}`;
+            if (currentStatus) url += `&status=${currentStatus}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                if (data.success) {
+                    renderOrders(data.orders);
+                    renderPagination(data.page, data.totalPages);
+                } else if (data.code === 401) {
+                    location.href = '/login';
+                }
+            } catch (error) {
+                console.error('加载订单失败:', error);
+            }
+        }
+
+        // 渲染订单
+        function renderOrders(orders) {
+            if (!orders || orders.length === 0) {
+                document.getElementById('orderList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-text">暂无订单</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = orders.map(order => {
+                const status = statusMap[order.status] || { text: '未知', class: '' };
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <span>订单号：${order.order_no}</span>
+                                <span>${new Date(order.created_at).toLocaleString()}</span>
+                            </div>
+                            <span class="order-status ${status.class}">${status.text}</span>
+                        </div>
+                        <div class="order-body">
+                            <div class="order-product">
+                                <img src="${order.first_image || '/images/default-product.png'}" onerror="this.src='/images/default-product.png'">
+                                <div class="order-product-info">
+                                    <h4>${order.product_names || '商品'}</h4>
+                                    <p>收货人：${order.receiver} | ${order.phone}</p>
+                                    <p>${order.address}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-total">
+                                共 ${order.total_count || 1} 件商品，合计：<span class="amount">¥${order.total_amount.toFixed(2)}</span>
+                            </div>
+                            <div class="order-actions">
+                                ${order.status === 'pending' ? `
+                                    <button class="btn btn-primary btn-sm" onclick="payOrder(${order.id})">立即付款</button>
+                                    <button class="btn btn-default btn-sm" onclick="cancelOrder(${order.id})">取消订单</button>
+                                ` : ''}
+                                ${order.status === 'shipped' ? `
+                                    <button class="btn btn-primary btn-sm" onclick="confirmReceive(${order.id})">确认收货</button>
+                                ` : ''}
+                                <a href="#" class="btn btn-default btn-sm" onclick="viewDetail(${order.id})">查看详情</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('orderList').innerHTML = html;
+        }
+
+        // 渲染分页
+        function renderPagination(current, total) {
+            if (total <= 1) {
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button class="page-btn" onclick="changePage(${current - 1})" ${current === 1 ? 'disabled' : ''}>上一页</button>
+            `;
+
+            for (let i = 1; i <= total; i++) {
+                if (i === 1 || i === total || (i >= current - 2 && i <= current + 2)) {
+                    html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+                } else if (i === current - 3 || i === current + 3) {
+                    html += `<span>...</span>`;
+                }
+            }
+
+            html += `<button class="page-btn" onclick="changePage(${current + 1})" ${current === total ? 'disabled' : ''}>下一页</button>`;
+            document.getElementById('pagination').innerHTML = html;
+        }
+
+        // 切换页面
+        function changePage(page) {
+            currentPage = page;
+            loadOrders(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 筛选订单
+        function filterOrders(status) {
+            currentStatus = status;
+            currentPage = 1;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.status === status);
+            });
+            
+            loadOrders(1);
+        }
+
+        // 支付订单
+        function payOrder(orderId) {
+            showMessage('模拟支付成功', 'success');
+            setTimeout(() => loadOrders(currentPage), 1000);
+        }
+
+        // 取消订单
+        async function cancelOrder(orderId) {
+            if (!confirm('确定要取消这个订单吗？')) return;
+
+            try {
+                const res = await fetch(`/api/orders/cancel/${orderId}`, {
+                    method: 'POST'
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('订单已取消', 'success');
+                    loadOrders(currentPage);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('取消失败', 'error');
+            }
+        }
+
+        // 确认收货
+        async function confirmReceive(orderId) {
+            if (!confirm('确认已收到商品？')) return;
+
+            showMessage('确认成功', 'success');
+            setTimeout(() => loadOrders(currentPage), 1000);
+        }
+
+        // 查看详情
+        function viewDetail(orderId) {
+            showMessage('功能开发中', 'info');
+        }
+
+        // 加载网站设置
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                if (data.success && data.settings.site_brand) {
+                    document.getElementById('siteBrand').textContent = data.settings.site_brand;
+                }
+                if (data.success && data.settings) {
+                    const s = data.settings;
+                    if (s.footer_company) document.getElementById('footerCompany').textContent = s.footer_company;
+                    if (s.footer_phone) document.getElementById('footerPhone').textContent = s.footer_phone;
+                    if (s.footer_email) document.getElementById('footerEmail').textContent = s.footer_email;
+                    if (s.footer_address) document.getElementById('footerAddress').innerHTML = '📍 ' + s.footer_address;
+                    if (s.footer_copyright) document.getElementById('footerCopyright').textContent = s.footer_copyright;
+                }
+            } catch (error) {
+                console.error('加载设置失败:', error);
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            loadSettings();
+            loadOrders(1);
+        });
+    </script>
+</body>
+</html>

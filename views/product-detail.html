@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - 在线购物平台</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .product-detail {
+            padding: 30px 0;
+        }
+
+        .product-main {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .product-image {
+            position: relative;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        /* 图片轮播样式 */
+        .image-gallery {
+            position: relative;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .image-thumbnails {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .image-thumbnails img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .image-thumbnails img:hover,
+        .image-thumbnails img.active {
+            border-color: #1890ff;
+        }
+
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .gallery-nav:hover {
+            background: rgba(0,0,0,0.7);
+        }
+
+        .gallery-nav.prev {
+            left: 10px;
+        }
+
+        .gallery-nav.next {
+            right: 10px;
+        }
+
+        .image-counter {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .product-info h1 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .product-price-box {
+            background: #fff7e6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .product-price .current {
+            font-size: 32px;
+            color: #ff4d4f;
+            font-weight: bold;
+        }
+
+        .product-price .original {
+            font-size: 16px;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .product-meta {
+            margin-bottom: 24px;
+        }
+
+        .meta-item {
+            display: flex;
+            margin-bottom: 12px;
+            color: #666;
+        }
+
+        .meta-label {
+            width: 80px;
+            color: #999;
+        }
+
+        .meta-value {
+            color: #333;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .quantity-input {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .quantity-input button {
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.3s;
+        }
+
+        .quantity-input button:hover {
+            background: #e8e8e8;
+        }
+
+        .quantity-input button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quantity-input input {
+            width: 60px;
+            height: 40px;
+            border: none;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .product-actions .btn {
+            flex: 1;
+            padding: 14px 32px;
+            font-size: 16px;
+        }
+
+        .product-description {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+
+        .product-description h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .product-description p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #1890ff;
+        }
+
+        @media (max-width: 768px) {
+            .product-main {
+                grid-template-columns: 1fr;
+            }
+
+            .product-image img {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo" id="siteBrand">🛍️ 商城</a>
+            <div class="nav-links">
+                <a href="/">首页</a>
+                <a href="/products">全部商品</a>
+            </div>
+            <div class="nav-actions">
+                <a href="/cart" class="cart-icon">
+                    🛒
+                    <span class="cart-count" id="cartCount" style="display: none;">0</span>
+                </a>
+                <div id="userSection">
+                    <a href="/login" class="btn btn-primary btn-sm">登录</a>
+                    <a href="/register" class="btn btn-default btn-sm">注册</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container product-detail">
+        <a href="/products" class="back-link">← 返回商品列表</a>
+
+        <div class="product-main" id="productMain">
+            <div class="loading" style="grid-column: 1 / -1;"><div class="spinner"></div></div>
+        </div>
+
+        <div class="product-description">
+            <h2>商品详情</h2>
+            <p id="productDesc">加载中...</p>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div style="text-align: center; padding: 20px 0;">
+                <h4 style="margin-bottom: 10px; color: white; font-size: 16px;" id="footerCompany">HKFTS有限公司</h3>
+                <div style="color: rgba(255,255,255,0.65); margin-bottom: 10px;">
+                    <span style="margin: 0 15px;">📞 <span id="footerPhone">400-888-8888</span></span>
+                    <span style="margin: 0 15px;">✉️ <span id="footerEmail">contact@hkfts.com</span></span>
+                </div>
+                <div style="color: rgba(255,255,255,0.65); margin-bottom: 20px;" id="footerAddress">
+                    📍 香港中环金融街8号
+                </div>
+                <div style="color: rgba(255,255,255,0.5); font-size: 11px; margin-bottom: 8px;">
+                    打擊洗錢及恐怖分子資金籌集條例（第615章）| 註冊號碼：A-B-24-10-08132
+                </div>
+                <div style="color: rgba(255,255,255,0.45); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; margin-top: 10px;" id="footerCopyright">
+                    © 2024 HKFTS 版权所有
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script>
+        let productData = null;
+        let currentQuantity = 1;
+
+        // 获取商品ID
+        function getProductId() {
+            const path = window.location.pathname;
+            const match = path.match(/\/product\/(\d+)/);
+            return match ? match[1] : null;
+        }
+
+        // 加载商品详情
+        async function loadProductDetail() {
+            const productId = getProductId();
+            if (!productId) {
+                showMessage('商品不存在', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/products/${productId}`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    productData = data.product;
+                    renderProductDetail(data.product);
+                    renderDescription(data.product.description || '暂无商品描述');
+                } else {
+                    document.getElementById('productMain').innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <div class="empty-text">商品不存在或已下架</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('加载商品详情失败:', error);
+                showMessage('加载失败', 'error');
+            }
+        }
+
+        // 获取商品图片数组
+        function getProductImages(product) {
+            let images = [];
+            try {
+                if (product.images) {
+                    images = JSON.parse(product.images);
+                }
+            } catch (e) {
+                images = [];
+            }
+            // 如果没有多图，但有单图
+            if (images.length === 0 && product.image) {
+                images = [product.image];
+            }
+            // 如果还没有，使用默认图
+            if (images.length === 0) {
+                images = ['/images/default-product.png'];
+            }
+            return images;
+        }
+
+        // 渲染商品详情
+        function renderProductDetail(product) {
+            const images = getProductImages(product);
+            const hasMultipleImages = images.length > 1;
+            
+            const html = `
+                <div class="image-gallery">
+                    <img class="main-image" id="mainImage" src="${images[0]}" alt="${product.name}">
+                    ${hasMultipleImages ? `
+                        <button class="gallery-nav prev" onclick="changeImage(-1)">‹</button>
+                        <button class="gallery-nav next" onclick="changeImage(1)">›</button>
+                        <span class="image-counter" id="imageCounter">1/${images.length}</span>
+                        <div class="image-thumbnails">
+                            ${images.map((img, idx) => `
+                                <img src="${img}" alt="缩略图${idx + 1}" 
+                                     class="thumbnail ${idx === 0 ? 'active' : ''}" 
+                                     onclick="setMainImage(${idx})"
+                                     data-index="${idx}">
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="product-info">
+                    <h1>${product.name}</h1>
+                    <div class="product-price-box">
+                        <div class="product-price">
+                            <span class="current">¥${product.price.toFixed(2)}</span>
+                            ${product.original_price > product.price ? `<span class="original">¥${product.original_price.toFixed(2)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="product-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">分类</span>
+                            <span class="meta-value">${product.category_name || '未分类'}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">库存</span>
+                            <span class="meta-value">${product.stock} 件</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">销量</span>
+                            <span class="meta-value">${product.sales} 件</span>
+                        </div>
+                    </div>
+                    <div class="quantity-selector">
+                        <span>数量：</span>
+                        <div class="quantity-input">
+                            <button onclick="updateQuantity(-1)" ${product.stock <= 0 ? 'disabled' : ''}>-</button>
+                            <input type="number" id="quantity" value="1" min="1" max="${product.stock}" readonly>
+                            <button onclick="updateQuantity(1)" ${product.stock <= 0 ? 'disabled' : ''}>+</button>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary" onclick="addToCart()" ${product.stock <= 0 ? 'disabled' : ''}>
+                            ${product.stock <= 0 ? '暂时缺货' : '加入购物车'}
+                        </button>
+                        <button class="btn btn-success" onclick="buyNow()" ${product.stock <= 0 ? 'disabled' : ''}>
+                            ${product.stock <= 0 ? '暂时缺货' : '立即购买'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('productMain').innerHTML = html;
+            
+            // 保存图片数组供切换使用
+            window.currentImages = images;
+            window.currentImageIndex = 0;
+        }
+
+        // 设置主图
+        function setMainImage(index) {
+            if (!window.currentImages) return;
+            window.currentImageIndex = index;
+            updateImageDisplay();
+        }
+
+        // 切换图片（上一张/下一张）
+        function changeImage(direction) {
+            if (!window.currentImages || window.currentImages.length <= 1) return;
+            
+            window.currentImageIndex += direction;
+            if (window.currentImageIndex < 0) {
+                window.currentImageIndex = window.currentImages.length - 1;
+            } else if (window.currentImageIndex >= window.currentImages.length) {
+                window.currentImageIndex = 0;
+            }
+            updateImageDisplay();
+        }
+
+        // 更新图片显示
+        function updateImageDisplay() {
+            const mainImage = document.getElementById('mainImage');
+            const thumbnails = document.querySelectorAll('.thumbnail');
+            const counter = document.getElementById('imageCounter');
+            
+            if (mainImage && window.currentImages) {
+                mainImage.src = window.currentImages[window.currentImageIndex];
+            }
+            
+            thumbnails.forEach((thumb, idx) => {
+                thumb.classList.toggle('active', idx === window.currentImageIndex);
+            });
+            
+            if (counter && window.currentImages) {
+                counter.textContent = `${window.currentImageIndex + 1}/${window.currentImages.length}`;
+            }
+        }
+
+        // 更新数量
+        function updateQuantity(delta) {
+            if (!productData) return;
+            
+            const newQuantity = currentQuantity + delta;
+            if (newQuantity < 1 || newQuantity > productData.stock) return;
+            
+            currentQuantity = newQuantity;
+            document.getElementById('quantity').value = currentQuantity;
+        }
+
+        // 加入购物车
+        async function addToCart() {
+            if (!productData) return;
+            
+            try {
+                const res = await fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        productId: productData.id,
+                        quantity: currentQuantity
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('已添加到购物车', 'success');
+                    updateCartCount();
+                } else if (data.code === 401) {
+                    showMessage('请先登录', 'error');
+                    setTimeout(() => location.href = '/login', 1500);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('添加失败', 'error');
+            }
+        }
+
+        // 立即购买
+        async function buyNow() {
+            if (!productData) return;
+            
+            try {
+                const res = await fetch('/api/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        productId: productData.id,
+                        quantity: currentQuantity
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    location.href = '/cart';
+                } else if (data.code === 401) {
+                    showMessage('请先登录', 'error');
+                    setTimeout(() => location.href = '/login', 1500);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('操作失败', 'error');
+            }
+        }
+
+        // 简单的 Markdown 转 HTML
+        function markdownToHtml(text) {
+            if (!text) return '';
+            
+            return text
+                // 转义 HTML
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                // 图片 ![alt](url =宽度) - 支持自定义宽度
+                .replace(/!\[([^\]]*)\]\(([^=)]+)(?:=([^)]+))?\)/g, function(match, alt, url, width) {
+                    const widthStyle = width ? `width: ${width};` : 'width: 100%;';
+                    return `<img src="${url.trim()}" alt="${alt}" style="${widthStyle} max-width: 100%; border-radius: 8px; margin: 10px 0; display: block;">`;
+                })
+                // 链接 [text](url)
+                .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" style="color: #1890ff;">$1</a>')
+                // 粗体 **text**
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                // 斜体 *text*
+                .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+                // 标题 ## 
+                .replace(/^## (.+)$/gm, '<h3 style="margin: 16px 0 8px; color: #333;">$1</h3>')
+                // 标题 ### 
+                .replace(/^### (.+)$/gm, '<h4 style="margin: 12px 0 6px; color: #555;">$1</h4>')
+                // 列表项
+                .replace(/^- (.+)$/gm, '<li style="margin: 4px 0; margin-left: 20px;">$1</li>')
+                // 换行
+                .replace(/\n/g, '<br>');
+        }
+
+        // 渲染商品描述
+        function renderDescription(description) {
+            const descEl = document.getElementById('productDesc');
+            descEl.innerHTML = markdownToHtml(description);
+        }
+
+        // 加载网站设置
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                if (data.success && data.settings.site_brand) {
+                    document.getElementById('siteBrand').textContent = data.settings.site_brand;
+                }
+                if (data.success && data.settings) {
+                    const s = data.settings;
+                    if (s.footer_company) document.getElementById('footerCompany').textContent = s.footer_company;
+                    if (s.footer_phone) document.getElementById('footerPhone').textContent = s.footer_phone;
+                    if (s.footer_email) document.getElementById('footerEmail').textContent = s.footer_email;
+                    if (s.footer_address) document.getElementById('footerAddress').innerHTML = '📍 ' + s.footer_address;
+                    if (s.footer_copyright) document.getElementById('footerCopyright').textContent = s.footer_copyright;
+                }
+            } catch (error) {
+                console.error('加载设置失败:', error);
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            checkLoginStatus();
+            loadSettings();
+            loadProductDetail();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 商城后台</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🛍️ 商城后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin">
+                    <span class="icon">📊</span>
+                    <span>数据概览</span>
+                </a>
+                <a href="/admin/products">
+                    <span class="icon">📦</span>
+                    <span>商品管理</span>
+                </a>
+                <a href="/admin/categories">
+                    <span class="icon">📁</span>
+                    <span>分类管理</span>
+                </a>
+                <a href="/admin/orders">
+                    <span class="icon">📝</span>
+                    <span>订单管理</span>
+                </a>
+                <a href="/admin/users" class="active">
+                    <span class="icon">👥</span>
+                    <span>用户管理</span>
+                </a>
+                <a href="/admin/settings">
+                    <span class="icon">⚙️</span>
+                    <span>网站设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="header">
+                <h1>用户管理</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openModal()">+ 添加用户</button>
+                </div>
+            </header>
+
+            <!-- 筛选栏 -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <input type="text" class="form-input" id="searchInput" placeholder="搜索用户名/邮箱/手机号...">
+                    <select class="form-select" id="roleFilter">
+                        <option value="">全部角色</option>
+                        <option value="user">普通用户</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">全部状态</option>
+                        <option value="1">正常</option>
+                        <option value="0">禁用</option>
+                    </select>
+                    <button class="btn btn-default" onclick="loadUsers()">搜索</button>
+                </div>
+            </div>
+
+            <!-- 数据表格 -->
+            <div class="card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户名</th>
+                            <th>邮箱</th>
+                            <th>手机号</th>
+                            <th>角色</th>
+                            <th>状态</th>
+                            <th>注册时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTable">
+                        <tr><td colspan="8" class="loading-cell"><div class="spinner"></div></td></tr>
+                    </tbody>
+                </table>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 用户编辑弹窗 -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加用户</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label class="form-label">用户名 *</label>
+                    <input type="text" class="form-input" id="userName" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">邮箱 *</label>
+                    <input type="email" class="form-input" id="userEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码 <span id="passwordHint">*</span></label>
+                    <input type="password" class="form-input" id="userPassword" minlength="6">
+                    <p class="form-hint" id="passwordTip">密码长度至少6位</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">手机号</label>
+                    <input type="tel" class="form-input" id="userPhone">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">收货地址</label>
+                    <textarea class="form-textarea" id="userAddress" rows="2"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">角色</label>
+                        <select class="form-select" id="userRole">
+                            <option value="user">普通用户</option>
+                            <option value="admin">管理员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" id="userStatus">
+                            <option value="1">正常</option>
+                            <option value="0">禁用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 重置密码弹窗 -->
+    <div class="modal" id="resetPasswordModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>重置密码</h3>
+                <button class="modal-close" onclick="closeResetModal()">&times;</button>
+            </div>
+            <form id="resetPasswordForm">
+                <input type="hidden" id="resetUserId">
+                <div class="form-group">
+                    <label class="form-label">新密码 *</label>
+                    <input type="password" class="form-input" id="newPassword" required minlength="6">
+                    <p class="form-hint">密码长度至少6位</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" onclick="closeResetModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">重置密码</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script>
+        let currentPage = 1;
+
+        // 加载用户列表
+        async function loadUsers(page = 1) {
+            currentPage = page;
+            const keyword = document.getElementById('searchInput').value;
+            const role = document.getElementById('roleFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            let url = `/api/admin/users?page=${page}`;
+            if (keyword) url += `&keyword=${encodeURIComponent(keyword)}`;
+            if (role) url += `&role=${role}`;
+            if (status !== '') url += `&status=${status}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                if (data.success) {
+                    renderUsers(data.users);
+                    renderPagination(data.page, data.totalPages, loadUsers);
+                }
+            } catch (error) {
+                console.error('加载用户失败:', error);
+            }
+        }
+
+        // 渲染用户列表
+        function renderUsers(users) {
+            const tbody = document.getElementById('userTable');
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 40px;">暂无数据</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.username}</td>
+                    <td>${u.email}</td>
+                    <td>${u.phone || '-'}</td>
+                    <td><span class="badge ${u.role === 'admin' ? 'badge-warning' : 'badge-default'}">${u.role === 'admin' ? '管理员' : '普通用户'}</span></td>
+                    <td><span class="badge ${u.status === 1 ? 'badge-success' : 'badge-danger'}">${u.status === 1 ? '正常' : '禁用'}</span></td>
+                    <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm btn-default" onclick="editUser(${u.id})">编辑</button>
+                        <button class="btn btn-sm btn-warning" onclick="openResetModal(${u.id})">重置密码</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 打开弹窗
+        function openModal() {
+            document.getElementById('userModal').classList.add('active');
+            document.getElementById('modalTitle').textContent = '添加用户';
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = '';
+            document.getElementById('userPassword').required = true;
+            document.getElementById('passwordHint').textContent = '*';
+            document.getElementById('passwordTip').textContent = '密码长度至少6位';
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        // 编辑用户
+        async function editUser(id) {
+            try {
+                const res = await fetch(`/api/admin/users/${id}`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    const u = data.user;
+                    document.getElementById('userId').value = u.id;
+                    document.getElementById('userName').value = u.username;
+                    document.getElementById('userEmail').value = u.email;
+                    document.getElementById('userPassword').value = '';
+                    document.getElementById('userPassword').required = false;
+                    document.getElementById('passwordHint').textContent = '';
+                    document.getElementById('passwordTip').textContent = '不修改请留空';
+                    document.getElementById('userPhone').value = u.phone || '';
+                    document.getElementById('userAddress').value = u.address || '';
+                    document.getElementById('userRole').value = u.role;
+                    document.getElementById('userStatus').value = u.status;
+                    
+                    document.getElementById('modalTitle').textContent = '编辑用户';
+                    document.getElementById('userModal').classList.add('active');
+                }
+            } catch (error) {
+                showMessage('加载失败', 'error');
+            }
+        }
+
+        // 删除用户
+        async function deleteUser(id) {
+            if (!confirm('确定要删除这个用户吗？')) return;
+
+            try {
+                const res = await fetch(`/api/admin/users/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('删除成功', 'success');
+                    loadUsers(currentPage);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        // 打开重置密码弹窗
+        function openResetModal(userId) {
+            document.getElementById('resetPasswordModal').classList.add('active');
+            document.getElementById('resetUserId').value = userId;
+            document.getElementById('newPassword').value = '';
+        }
+
+        // 关闭重置密码弹窗
+        function closeResetModal() {
+            document.getElementById('resetPasswordModal').classList.remove('active');
+        }
+
+        // 提交用户表单
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const userId = document.getElementById('userId').value;
+            const userData = {
+                username: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                password: document.getElementById('userPassword').value,
+                phone: document.getElementById('userPhone').value,
+                address: document.getElementById('userAddress').value,
+                role: document.getElementById('userRole').value,
+                status: parseInt(document.getElementById('userStatus').value)
+            };
+
+            // 创建新用户时密码必填
+            if (!userId && !userData.password) {
+                showMessage('请输入密码', 'error');
+                return;
+            }
+
+            const url = userId ? `/api/admin/users/${userId}` : '/api/admin/users';
+            const method = userId ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage(userId ? '更新成功' : '创建成功', 'success');
+                    closeModal();
+                    loadUsers(currentPage);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('保存失败', 'error');
+            }
+        });
+
+        // 提交重置密码表单
+        document.getElementById('resetPasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const userId = document.getElementById('resetUserId').value;
+            const password = document.getElementById('newPassword').value;
+
+            try {
+                const res = await fetch(`/api/admin/users/${userId}/reset-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('密码重置成功', 'success');
+                    closeResetModal();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('重置失败', 'error');
+            }
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAdminAuth();
+            loadUsers(1);
+        });
+    </script>
+</body>
+</html>
